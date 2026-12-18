@@ -1,4 +1,5 @@
-const CACHE_NAME = "ojingwa-crypto-tracker-v1";
+ const CACHE_NAME = "ojingwa-crypto-tracker-v2";
+
 const APP_FILES = [
   "./",
   "./index.html",
