@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Ojingwa Crypto Tracker — private, local crypto trade tracking.">
+  <title>Ojingwa Crypto Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">₿</div>
+      <div class="brand-copy"><h1>Ojingwa <span>Crypto Tracker</span></h1><p>Track your moves. Know your numbers.</p></div>
+      <div class="offline-pill"><i></i> Private</div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div><p class="eyebrow">YOUR PORTFOLIO OVERVIEW</p><h2>Stay in control<br><em>of every trade.</em></h2></div>
+        <div class="coin-orbit">₿<small>◆</small></div>
+      </section>
+
+      <section class="summary-grid" aria-label="Portfolio summary">
+        <article class="summary-card primary"><span>Total invested</span><strong id="totalInvested">₦0.00</strong><small>Net buy value</small></article>
+        <article class="summary-card"><span>Current value</span><strong id="currentValue">₦0.00</strong><small>Based on your latest prices</small></article>
+        <article class="summary-card"><span>Estimated P/L</span><strong id="profitLoss">₦0.00</strong><small id="profitPercent">0.00% overall</small></article>
+        <article class="summary-card"><span>Trade records</span><strong id="tradeCount">0</strong><small>Saved on this device</small></article>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">ADD TO YOUR JOURNAL</p><h3>Record a trade</h3></div><span class="heading-icon">＋</span></div>
+        <form id="tradeForm">
+          <div class="field-row">
+            <label>Coin<select id="coin" required><option>BTC</option><option>ETH</option><option>USDT</option><option>SOL</option></select></label>
+            <label>Trade type<select id="type" required><option>Buy</option><option>Sell</option></select></label>
+          </div>
+          <div class="field-row">
+            <label>Amount (NGN)<input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 150000" required></label>
+            <label>NGN / USDT rate<input id="rate" type="number" min="0.000001" step="any" placeholder="e.g. 1500" required></label>
+          </div>
+          <div class="field-row">
+            <label>Coin price (NGN)<input id="tradePrice" type="number" min="0.00000001" step="any" placeholder="Price per coin" required></label>
+            <label>Fee (%)<input id="fee" type="number" min="0" max="100" step="0.01" value="0"></label>
+          </div>
+          <div class="field-row">
+            <label>Current coin price (NGN)<input id="currentPrice" type="number" min="0" step="any" placeholder="Optional — update later"></label>
+            <label>Date<input id="date" type="date" required></label>
+          </div>
+          <button class="btn btn-primary" type="submit">＋ Save trade</button>
+          <p class="form-note">Your records stay in this browser on this device.</p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h3>Trade history</h3></div><span class="record-count" id="historyCount">0 records</span></div>
+        <div class="toolbar">
+          <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search coin or trade"></label>
+          <select id="filter"><option value="All">All trades</option><option>Buy</option><option>Sell</option></select>
+        </div>
+        <div id="concentrationWarning" class="warning hidden">⚠ One coin makes up 40% or more of your net buy value. Review your concentration.</div>
+        <div id="tradeList" class="trade-list"><div class="empty-state"><span>◈</span><strong>No trades yet</strong><p>Your saved trades will appear here.</p></div></div>
+      </section>
+
+      <section class="panel backup-panel">
+        <div class="section-heading"><div><p class="eyebrow">YOUR DATA, YOUR CONTROL</p><h3>Backup & restore</h3></div><span class="heading-icon">↗</span></div>
+        <p class="backup-copy">Export a JSON backup or restore records from a backup file.</p>
+        <div class="backup-actions"><button class="btn btn-secondary" id="exportBtn" type="button">↓ Export JSON</button><label class="btn btn-secondary file-label">↑ Import JSON<input id="importFile" type="file" accept="application/json,.json" hidden></label></div>
+        <p id="backupStatus" class="form-note" role="status"></p>
+      </section>
+      <p class="disclaimer">Tracking tool only — does not hold funds or execute trades.</p>
+    </main>
+    <footer>OJINGWA CRYPTO TRACKER <span>•</span> YOUR DATA STAYS YOURS</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
