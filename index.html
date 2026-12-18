@@ -78,4 +78,145 @@
   </div>
   <script src="app.js"></script>
 </body>
+</html><section id="ojingwa-extras" style="margin:16px 0;padding:14px;border:1px solid #333;border-radius:12px;">
+  <h3 style="margin-top:0;">Ojingwa Tools</h3>
+
+  <div style="margin-bottom:14px;">
+    <strong>Break-Even Price Calculator (NGN)</strong><br>
+    <input id="oj-buy-price" type="number" placeholder="Buy coin price (NGN)" style="width:100%;margin:6px 0;padding:8px;">
+    <input id="oj-fee-pct" type="number" step="0.01" value="0.1" placeholder="Fee per side (%)" style="width:100%;margin:6px 0;padding:8px;">
+    <button type="button" id="oj-calc-be" style="padding:8px 12px;">Calculate break-even</button>
+    <p id="oj-be-out" style="margin:6px 0 0;font-weight:bold;"></p>
+  </div>
+
+  <div style="margin-bottom:14px;">
+    <strong>Backup Logged Trades (Phone Storage)</strong><br>
+    <button type="button" id="oj-export" style="padding:8px 12px;margin:6px 6px 0 0;">Export backup (.json)</button>
+    <label style="display:inline-block;padding:8px 12px;border:1px solid #666;border-radius:6px;cursor:pointer;">
+      Import backup
+      <input id="oj-import" type="file" accept=".json" style="display:none;">
+    </label>
+    <p id="oj-backup-msg" style="margin:6px 0 0;font-size:13px;"></p>
+  </div>
+
+  <div>
+    <strong>My Public Receiving Addresses (Never enter seed phrases)</strong><br>
+    <select id="oj-net" style="width:100%;margin:6px 0;padding:8px;">
+      <option value="USDT-TRC20">USDT (TRC20)</option>
+      <option value="BTC">BTC</option>
+      <option value="ETH-ERC20">ETH (ERC20)</option>
+      <option value="SOL">SOL</option>
+    </select>
+    <input id="oj-addr" type="text" placeholder="Paste public receiving address" style="width:100%;margin:6px 0;padding:8px;">
+    <button type="button" id="oj-save-addr" style="padding:8px 12px;margin-right:6px;">Save address</button>
+    <button type="button" id="oj-copy-addr" style="padding:8px 12px;">Copy address</button>
+    <p id="oj-addr-msg" style="margin:6px 0 0;font-size:13px;word-break:break-all;"></p>
+  </div>
+</section>
+
+<script>
+(function () {
+  var extraCoins = [
+    ["ETH", "ETH (Ethereum)"],
+    ["USDT", "USDT (Tether)"],
+    ["SOL", "SOL (Solana)"],
+    ["BNB", "BNB (BNB)"]
+  ];
+  document.querySelectorAll("select").forEach(function (sel) {
+    if (sel.id === "oj-net") return;
+    var hasBTC = Array.prototype.some.call(sel.options, function (o) {
+      return o.value === "BTC" || o.text.indexOf("BTC") !== -1;
+    });
+    if (!hasBTC) return;
+    extraCoins.forEach(function (pair) {
+      var exists = Array.prototype.some.call(sel.options, function (o) {
+        return o.value === pair[0];
+      });
+      if (!exists) {
+        var opt = document.createElement("option");
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        sel.appendChild(opt);
+      }
+    });
+  });
+
+  var ADDR_KEY = "ojingwa_public_addresses_v1";
+
+  document.getElementById("oj-calc-be").addEventListener("click", function () {
+    var buy = parseFloat(document.getElementById("oj-buy-price").value);
+    var fee = parseFloat(document.getElementById("oj-fee-pct").value) / 100;
+    var out = document.getElementById("oj-be-out");
+    if (!buy || buy <= 0 || isNaN(fee) || fee < 0 || fee >= 1) {
+      out.textContent = "Enter a valid buy price and fee percentage.";
+      return;
+    }
+    var breakEven = buy * ((1 + fee) / (1 - fee));
+    out.textContent = "Break-even sell price: ₦" + breakEven.toLocaleString("en-NG", { maximumFractionDigits: 2 });
+  });
+
+  document.getElementById("oj-export").addEventListener("click", function () {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      data[k] = localStorage.getItem(k);
+    }
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ojingwa-trades-backup.json";
+    a.click();
+    document.getElementById("oj-backup-msg").textContent = "Backup downloaded. Save it to Google Drive.";
+  });
+
+  document.getElementById("oj-import").addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        Object.keys(parsed).forEach(function (k) {
+          localStorage.setItem(k, parsed[k]);
+        });
+        document.getElementById("oj-backup-msg").textContent = "Backup restored. Close and reopen the app.";
+      } catch (err) {
+        document.getElementById("oj-backup-msg").textContent = "Invalid backup file.";
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function loadAddresses() {
+    try { return JSON.parse(localStorage.getItem(ADDR_KEY) || "{}"); }
+    catch (err) { return {}; }
+  }
+
+  function showSelected() {
+    var net = document.getElementById("oj-net").value;
+    document.getElementById("oj-addr").value = loadAddresses()[net] || "";
+  }
+
+  document.getElementById("oj-net").addEventListener("change", showSelected);
+  document.getElementById("oj-save-addr").addEventListener("click", function () {
+    var net = document.getElementById("oj-net").value;
+    var val = document.getElementById("oj-addr").value.trim();
+    var all = loadAddresses();
+    all[net] = val;
+    localStorage.setItem(ADDR_KEY, JSON.stringify(all));
+    document.getElementById("oj-addr-msg").textContent = "Saved " + net + " address on this phone only.";
+  });
+
+  document.getElementById("oj-copy-addr").addEventListener("click", function () {
+    var val = document.getElementById("oj-addr").value.trim();
+    if (!val) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(val);
+      document.getElementById("oj-addr-msg").textContent = "Copied address.";
+    }
+  });
+
+  showSelected();
+})();
+</script></body>
 </html>
